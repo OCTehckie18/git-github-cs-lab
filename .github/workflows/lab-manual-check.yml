@@ -1,0 +1,32 @@
+name: lab-manual-check
+
+on:
+  push:
+    branches: [main]
+    tags: ['lab-*']
+  pull_request:
+
+jobs:
+  manual:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0        # full history + tags, needed for the append-only check
+
+      # Only submitted (tagged) labs are linted, so pushing an unfinished lab doesn't turn CI red
+      - name: Lint every submitted lab section
+        run: |
+          labs=$(git tag -l 'lab-[0-9][0-9]*' | cut -c5-6 | sort -u)
+          [ -z "$labs" ] && { echo "no submitted labs yet"; exit 0; }
+          for nn in $labs; do bash scripts/lab.sh check "$nn"; done
+
+      - name: Append-only check (tagged labs must be unchanged)
+        run: bash scripts/lab.sh history
+
+      - name: Secret scan (basic)
+        run: |
+          if git grep -nIE '(ghp_[A-Za-z0-9]{36}|github_pat_[A-Za-z0-9_]{50,}|-----BEGIN [A-Z ]*PRIVATE KEY-----)' -- . ':!scripts/' ':!.github/'; then
+            echo "::error::Possible secret committed. Remove it AND rotate it."
+            exit 1
+          fi

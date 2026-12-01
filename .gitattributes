@@ -1,0 +1,6 @@
+# Normalise line endings in the repo; shell scripts must stay LF or bash breaks on Windows
+* text=auto
+*.sh text eol=lf
+*.md text eol=lf
+*.yml text eol=lf
+*.txt text eol=lf

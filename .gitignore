@@ -1,0 +1,19 @@
+# Practice repos for L05–L14 live here and are never tracked by the course repo
+sandbox/
+
+# Generated submission bundles (upload these, don't commit them)
+submit/
+
+# Editor / OS noise
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Build output from CP solutions
+*.exe
+*.out
+*.o
+*.class
+__pycache__/
+a.out
