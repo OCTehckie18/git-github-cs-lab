@@ -1,53 +1,102 @@
 # L02: LeetCode Arrays and Strings: Strategy Reflection 🔍
 
-> **You will:** solve at least **2 array problems and 2 string problems** on LeetCode. For each one, write down **the brute-force approach → the bottleneck you spotted → the optimised pattern**.
+> **You will:** solve at least 2 array problems and 2 string problems on LeetCode. For each one, write the slow (brute-force) idea first, then find a faster one and explain why it is faster.
 
-## Concept in 60 seconds: the 6 patterns behind most array/string problems
+⏱ **About 2 hours** · 🟢→🟡 Beginner to intermediate · **You need:** Lab 01 done.
 
-| Pattern | Signal in the problem | Turns | Example |
-|---|---|---|---|
-| **Hashing** | "find a pair/duplicate", "count" | O(n²) → O(n) | 1 Two Sum, 242 Valid Anagram |
-| **Two pointers** | sorted input, "in-place", palindromes | O(n²) → O(n) | 125 Valid Palindrome, 167 Two Sum II |
-| **Sliding window** | "longest/shortest **substring/subarray** with…" | O(n²) → O(n) | 3 Longest Substring w/o Repeat |
-| **Prefix sum** | "sum of range", "subarray sum = k" | O(n²) → O(n) | 560 Subarray Sum Equals K |
-| **Kadane / DP-on-array** | "maximum subarray" | O(n²) → O(n) | 53 Maximum Subarray |
-| **Sort + scan** | "merge intervals", "group" | — → O(n log n) | 49 Group Anagrams, 56 Merge Intervals |
+## The big idea
 
-## Suggested set (pick ≥ 4, at least 2 of each)
+Most array and string problems are solved with a few standard **patterns**. Learning to spot them is what makes you faster.
 
-- **Arrays:** 1 Two Sum · 121 Best Time to Buy and Sell Stock · 53 Maximum Subarray · 238 Product of Array Except Self
-- **Strings:** 242 Valid Anagram · 125 Valid Palindrome · 3 Longest Substring Without Repeating Characters · 49 Group Anagrams
+| Pattern | When to think of it | Example problem |
+|---|---|---|
+| **Hash map / set** | "find a pair", "seen before?", "count how many" | 1 Two Sum, 242 Valid Anagram |
+| **Two pointers** | sorted array, or comparing from both ends | 125 Valid Palindrome |
+| **Sliding window** | "longest/shortest **substring** or **subarray** that…" | 3 Longest Substring Without Repeating Characters |
+| **Running best (Kadane)** | "maximum sum subarray", "best time to buy" | 53 Maximum Subarray, 121 Best Time to Buy and Sell Stock |
 
-## Steps
+**Brute force** means trying every possibility. It's a good place to start, because it's easy to get right. Then ask: *what work am I repeating?* Removing that repeated work usually takes the solution from O(n²) to O(n).
 
-1. Solve each problem. Write the brute-force version **first**, even if you never submit it.
-2. Commit both versions into the same file:
-   ```bash
-   solutions/leetcode/0003-longest-substring.py   # contains brute() and optimal()
-   git commit -am "cp(lc): 3 longest substring — sliding window O(n)"
-   ```
-3. Use this **strategy card** for each problem in the *Analysis* part of your Lab 02 section:
+**Example: Two Sum.**
+- Brute force: try every pair, i and j. That's about n² pairs, so **O(n²)**.
+- Better: walk through the array once. For each number x, check in a hash map whether `target − x` has already appeared. That's one pass, so **O(n)**.
 
-   ```markdown
-   #### LC 3: Longest Substring Without Repeating Characters
-   - Brute force : check every substring → O(n³) (O(n²) with a set)
-   - Bottleneck  : re-scanning characters we already know are unique
-   - Pattern     : sliding window + last-seen index map
-   - Invariant   : s[l..r] has no duplicates
-   - Complexity  : O(n) time, O(min(n, Σ)) space
-   - Edge cases  : "", "bbbb", "abba" (l must never move left)
-   - Runtime     : 12 ms, beats 91%
-   ```
+---
 
-4. In *Conclusion / Inference*, compare the problems. Which pattern did you recognise fastest? Which edge case caught you out?
+## Before you start
+```bash
+cd ~/labs/git-github-lab
+./scripts/lab.sh start 2
+```
 
-## Challenge 🏆
-Solve **238 Product of Array Except Self** without division in O(1) extra space (the output array doesn't count). Explain the two-pass prefix/suffix idea in *Analysis*.
+---
+
+## Step 1: Pick your 4 problems
+
+Choose at least **2 array** and **2 string** problems. Start with the 🟢 ones.
+
+| Type | Problem | Level |
+|---|---|---|
+| Array | [1. Two Sum](https://leetcode.com/problems/two-sum/) | 🟢 |
+| Array | [121. Best Time to Buy and Sell Stock](https://leetcode.com/problems/best-time-to-buy-and-sell-stock/) | 🟢 |
+| Array | [53. Maximum Subarray](https://leetcode.com/problems/maximum-subarray/) | 🟡 |
+| String | [242. Valid Anagram](https://leetcode.com/problems/valid-anagram/) | 🟢 |
+| String | [125. Valid Palindrome](https://leetcode.com/problems/valid-palindrome/) | 🟢 |
+| String | [3. Longest Substring Without Repeating Characters](https://leetcode.com/problems/longest-substring-without-repeating-characters/) | 🟡 |
+
+If you already solved Two Sum in Lab 01, pick a different array problem.
+
+---
+
+## Step 2: For each problem, brute force first
+
+1. On paper, write the simplest idea that works, even if it's slow. What is its complexity?
+2. Ask: which work is repeated? Could a hash map, two pointers or a window avoid it?
+3. Code the faster version on LeetCode and submit it until it's **Accepted**. Screenshot the result into `evidence/L02/`.
+4. Save the code as `solutions/leetcode/<number>-<name>.<ext>`. Put both versions in the file: the brute force as a comment or a second function, and the fast one.
+
+---
+
+## Step 3: Commit each solution
+
+💻 **Type this** (once per problem):
+```bash
+git add solutions/leetcode/0242-valid-anagram.py
+git commit -m "cp(lc): 242 valid anagram - hash count, O(n)"
+```
+✅ **You should see:** `1 file changed …`.
+
+---
+
+## Step 4: Fill a strategy card for each problem
+
+📝 **Write in your manual**, under **Analysis**, one card per problem like this:
+
+```text
+LC 242: Valid Anagram
+  Brute force : sort both strings and compare      → O(n log n)
+  Bottleneck  : sorting does more work than needed
+  Better idea : count each letter with an array of 26 numbers
+  Complexity  : O(n) time, O(1) extra space (always 26 counters)
+  Edge cases  : different lengths → false straight away; empty strings
+```
+
+In **Procedure**, record each `git add` / `git commit` as a Step. In **Conclusion**, say which pattern you found easiest to spot, and which edge case caught you out.
+
+---
+
+## Step 5: Finish
+```bash
+./scripts/lab.sh finish 2
+```
+
+---
 
 ## Checkpoint
-1. When does a sliding window *not* work? (Hint: negative numbers in a "sum ≥ k" problem.)
-2. Why is `s += c` in a loop O(n²) in Python or Java, and what should you use instead?
-3. Hashing gives an expected O(1) lookup. What is the worst case, and why do anti-hash tests exist on Codeforces?
+1. When does a sliding window *not* work? (Hint: what if the array has negative numbers and you want "sum ≥ k"?)
+2. Why can building a string with `s = s + c` inside a loop be slow in Python or Java, and what should you use instead?
+3. A hash map lookup is usually O(1). When can it become slow?
 
-## Evidence
-Submission screenshots → `evidence/L02/`, then `./scripts/lab.sh capture 02`.
+## 🚀 Going further (optional)
+- Solve [238. Product of Array Except Self](https://leetcode.com/problems/product-of-array-except-self/) without using division. Hint: multiply from the left in one pass, then from the right in a second pass.
+- Solve [49. Group Anagrams](https://leetcode.com/problems/group-anagrams/).

@@ -170,18 +170,88 @@ const listOfPrograms = [
   ]),
   h("Submission Guidelines"),
   ...[
-    "Before the lab, run `./scripts/lab.sh start NN` in Git Bash, then fill in the Lab NN section of this manual as you work. Replace every blue prompt that starts with “Replace”.",
-    "After the lab, run `./scripts/lab.sh capture NN <repo>` and paste the GRAPH and HEAD COMMIT parts of `evidence/LNN/commit-tree.txt` into the Commit Tree box.",
-    "Save and close this file in Word, then run `./scripts/lab.sh submit NN`. It checks the section, commits, creates the tag `lab-NN` and builds `submit/lab-NN.zip`.",
-    "Run `git push --follow-tags` and upload `submit/lab-NN.zip` to the LMS before the deadline.",
-    "Keep this one file for the whole course. Every lab is added to the same manual.",
+    "Before the lab: in Git Bash, go to your course folder and run `./scripts/lab.sh start NN` (for example `./scripts/lab.sh start 5`).",
+    "During the lab: follow the lab guide step by step, and fill in the Lab NN section of this manual as you go. Replace every blue prompt that starts with “Replace”.",
+    "After the lab: save and close Word, then run `./scripts/lab.sh finish NN`. It copies your commit tree for you to paste into the Commit Tree box, checks your section, submits it as tag `lab-NN` and pushes to GitHub.",
+    "Upload `submit/lab-NN.zip` to the LMS before the deadline.",
+    "Keep this one file for the whole course. Every lab has its own section in it. Never change a lab after it has been submitted.",
   ].map((t) => new Paragraph({ numbering: { reference: "numbers2", level: 0 }, children: runs(t) })),
+];
+
+// ---------------------------------------------------------------- how to fill + worked example
+const grey = (t) => new TextRun({ text: t, italics: true, color: "666666", size: 20 });
+const howTo = [
+  pageBreak(),
+  centre("How to Fill In This Manual", 32),
+  p("Each lab has its own section, starting on a new page with a big heading such as “Lab 05”. Fill in only the section for the lab you are doing."),
+  ...[
+    "Click a blue prompt that starts with “Replace”, select all of it including the square brackets, and type your own text over it.",
+    "Procedure: write one Step for each thing you did. Say what you did and why, then paste the command and its output. Copy text from Git Bash by selecting it with the mouse, then paste it here with Ctrl+V. A screenshot (Windows + Shift + S) is fine too.",
+    "Need more steps? Select the whole Step 2 block (the Step line and its two grey boxes), copy it, paste it below, and change the number to Step 3, Step 4, …",
+    "Commit Tree: you don't type this. `./scripts/lab.sh finish NN` copies it for you; click the blue prompt in the box and press Ctrl+V.",
+    "Problems Faced and Fixes: write down every error you met and how you fixed it. If everything worked first time, write “No problems faced”.",
+    "Don't rename the headings (Aim, Procedure: Commands and Output, Commit Tree (Last Commit), …). The checker looks for them.",
+  ].map((t) => new Paragraph({ numbering: { reference: "numbers3", level: 0 }, children: runs(t), spacing: { after: 80 } })),
+  p("The next two pages show a completed example, so you can see what a good write-up looks like."),
+];
+
+const exampleTitle = (t) => new Paragraph({ spacing: { before: 200, after: 80 }, keepNext: true, children: [new TextRun({ text: t, bold: true, size: 26 })] });
+const example = [
+  pageBreak(),
+  centre("Example of a Completed Lab Section", 32),
+  new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 200 }, children: [grey("(A sample answer for Lab 05, to show the expected level of detail. Your own lab sections will have your real commands and output.)")] }),
+  table([2600, CONTENT_W - 2600], [
+    ["Date performed", "14-07-2026"],
+    ["Git version", "git version 2.50.0.windows.1"],
+    ["Repository used", "sandbox/l05-first-repo"],
+    ["Submission tag", "lab-05"],
+    ["GitHub link", "https://github.com/priya-sharma-cs/git-github-lab/tree/lab-05"],
+  ], { header: false }),
+  exampleTitle("Concept"),
+  p("Git saves work in two moves. git add copies the current version of a file into the staging area, which is the list of what goes into the next snapshot. git commit then saves everything in the staging area as a commit: a permanent snapshot with my name, the time and a message. Each commit stores the SHA of the commit before it (its parent), which is how Git chains the history together. All of this is kept in the hidden .git folder."),
+  exampleTitle("Procedure: Commands and Output"),
+  new Paragraph({ children: [new TextRun({ text: "Step 1: ", bold: true }), new TextRun("Create a new folder and turn it into a Git repository, so Git can start tracking it.")], spacing: { before: 120, after: 80 } }),
+  ...codeBox(["mkdir -p sandbox/l05-first-repo", "cd sandbox/l05-first-repo", "git init"]),
+  new Paragraph({ spacing: { after: 60 } }),
+  ...codeBox(["Initialized empty Git repository in C:/Users/Priya/labs/git-github-lab/sandbox/l05-first-repo/.git/"]),
+  new Paragraph({ children: [new TextRun({ text: "Step 2: ", bold: true }), new TextRun("Create a file, stage it, and commit it, to save the first snapshot.")], spacing: { before: 200, after: 80 } }),
+  ...codeBox(['echo "Hello, Git" > hello.txt', "git add hello.txt", 'git commit -m "feat: add hello.txt"']),
+  new Paragraph({ spacing: { after: 60 } }),
+  ...codeBox(["[main (root-commit) 3f2a9c1] feat: add hello.txt", " 1 file changed, 1 insertion(+)", " create mode 100644 hello.txt"]),
+  new Paragraph({ children: [grey("(…Steps 3–6 continue the same way…)")], spacing: { before: 120 } }),
+  exampleTitle("Under the Hood"),
+  p("After my second commit, git cat-file -p HEAD showed a line “parent 3f2a9c1…”, which is the SHA of my first commit. The two commits have completely different SHAs because the SHA is calculated from the content, the author, the time and the parent. git show HEAD~1:hello.txt printed only “Hello, Git”, so the old version is still stored."),
+  exampleTitle("Commit Tree (Last Commit)"),
+  ...codeBox([
+    "Commit graph (git log --graph --oneline --decorate --all):",
+    "* 8b41d0e (HEAD -> main) feat: add a second line",
+    "* 3f2a9c1 feat: add hello.txt",
+    "",
+    "Last commit (git cat-file -p HEAD):",
+    "sha: 8b41d0e5c7a2f1e9b3d4c6a8e0f2b4d6c8e0a2b4",
+    "tree 9c1f2e3d…",
+    "parent 3f2a9c1e…",
+    "author Priya Sharma <priya@example.com> 1784012400 +0530",
+  ]),
+  exampleTitle("Problems Faced and Fixes"),
+  table([3000, 2700, CONTENT_W - 5700], [
+    ["Symptom / error message", "Root cause", "Fix"],
+    ["Author identity unknown", "My name and email were not set in Git", "git config --global user.name and user.email"],
+    ["Screen showed (END) after git log", "Long output opens in a pager", "Pressed q to quit"],
+  ]),
+  exampleTitle("Checkpoint Questions"),
+  new Paragraph({ children: [new TextRun({ text: "Q1. What is the difference between git add and git commit?", bold: true })], spacing: { after: 60 } }),
+  new Paragraph({ children: [new TextRun("Answer: git add only puts a change in the staging area; nothing is saved in the history yet. git commit takes everything in the staging area and saves it as a permanent snapshot with a message.")] }),
+  exampleTitle("Conclusion / Inference"),
+  p("I learned that Git keeps every version, and that each commit points to its parent. Staging lets me choose exactly what goes into a commit. In a team project I would make small commits with clear messages, so teammates can see what changed and why."),
 ];
 
 // ---------------------------------------------------------------- one lab section
 function labSection(l) {
   const isCP = l.n >= 1 && l.n <= 3;
-  const repoHint = l.n === 0 || isCP ? "the course repository" : `sandbox/… practice repo used in this lab`;
+  const REPOS = { "04": "l04-scope", "05": "l05-first-repo", "06": "l06-state", "07": "l07-push-demo", "08": "l07-push-demo (and l08-laptopB)",
+    "09": "l09-fork", "10": "l10-branches", "11": "l11-conflict", "12": "l12-stash", "13": "l13-rebase", "14": "l14-tag-pick" };
+  const repoHint = l.n === 0 || isCP ? "the course repository" : `sandbox/${REPOS[l.nn]}`;
   return [
     pageBreak(),
     new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 120 },
@@ -193,7 +263,7 @@ function labSection(l) {
       ["Git version", phCell("output of git --version")],
       ["Repository used", phCell(repoHint)],
       ["Submission tag", `lab-${l.nn}`],
-      ["GitHub link", phCell(`https://github.com/<you>/<your-copy>/tree/lab-${l.nn}`)],
+      ["GitHub link", phCell(`https://github.com/<you>/git-github-lab/tree/lab-${l.nn}`)],
     ], { header: false }),
 
     h("Aim"),
@@ -204,10 +274,10 @@ function labSection(l) {
     h("Concept"),
     phPara(isCP
       ? "in 5–10 lines, the key idea or pattern behind the problems in this lab, in your own words"
-      : "in 5–10 lines, how this works inside Git (objects, refs, index, HEAD), in your own words. A small diagram earns extra credit"),
+      : "in 5–10 lines, in your own words, explain the main idea of this lab (see “The big idea” in the guide). A small diagram earns extra credit"),
 
     h("Procedure: Commands and Output"),
-    p("Copy the Step block below for every step. Paste real output, or a screenshot of the terminal under it.", { children: [new TextRun({ text: "Copy the Step block below for every step. Paste real output, or a screenshot of the terminal under it.", italics: true, color: "666666", size: 20 })] }),
+    new Paragraph({ spacing: { after: 120 }, children: [grey("One Step for each thing you did: what and why, the command, and its real output (or a screenshot). Need more? Copy the Step 2 block and paste it below as Step 3, Step 4, …")] }),
     new Paragraph({ children: [new TextRun({ text: "Step 1: ", bold: true }), ph("what this step does and why")], spacing: { before: 120, after: 80 } }),
     ...codeBox([ph("command(s) you ran")]),
     new Paragraph({ spacing: { after: 60 } }),
@@ -220,11 +290,10 @@ function labSection(l) {
     h(isCP ? "Analysis" : "Under the Hood"),
     phPara(isCP
       ? "for each problem: brute force → bottleneck → optimised approach, with time and space complexity"
-      : "what changed inside .git/ during this lab, shown with git cat-file -p, git rev-parse or ls .git/refs"),
+      : "what you observed: the outputs that show what Git stored or changed, and what they mean. The guide's “Write in your manual” notes tell you what to include"),
 
     h("Commit Tree (Last Commit)"),
-    p(`Run ./scripts/lab.sh capture ${l.nn}${l.n === 0 || isCP ? "" : " <repo>"} and paste the GRAPH and HEAD COMMIT parts of evidence/L${l.nn}/commit-tree.txt here.`,
-      { children: [new TextRun({ text: `Run `, italics: true, color: "666666", size: 20 }), new TextRun({ text: `./scripts/lab.sh capture ${l.nn}${l.n === 0 || isCP ? "" : " <repo>"}`, font: MONO, size: 19, color: "666666" }), new TextRun({ text: ` and paste the GRAPH and HEAD COMMIT parts of `, italics: true, color: "666666", size: 20 }), new TextRun({ text: `evidence/L${l.nn}/commit-tree.txt`, font: MONO, size: 19, color: "666666" }), new TextRun({ text: ` here. The HEAD commit SHA must appear in this box.`, italics: true, color: "666666", size: 20 })] }),
+    new Paragraph({ spacing: { after: 120 }, children: [grey("You don't type this. Run "), new TextRun({ text: `./scripts/lab.sh finish ${Number(l.nn)}`, font: MONO, size: 19, color: "666666" }), grey(": it copies the commit tree for you. Click the blue prompt below and press Ctrl+V.")] }),
     ...codeBox([ph("paste the commit graph and the HEAD commit, including its sha: line")]),
 
     h("Problems Faced and Fixes"),
@@ -266,7 +335,7 @@ const doc = new Document({
     default: { document: { run: { font: FONT, size: 24 } } },
   },
   numbering: {
-    config: ["bullets", "numbers", "numbers2"].map((ref) => ({
+    config: ["bullets", "numbers", "numbers2", "numbers3"].map((ref) => ({
       reference: ref,
       levels: [{
         level: 0,
@@ -297,7 +366,7 @@ const doc = new Document({
       })] }),
     },
     children: [
-      ...cover, ...overview, ...listOfPrograms,
+      ...cover, ...overview, ...listOfPrograms, ...howTo, ...example,
       ...labs.flatMap(labSection),
       pageBreak(),
       new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "END OF LAB MANUAL", bold: true, color: "888888" })] }),

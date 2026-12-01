@@ -1,95 +1,159 @@
 # L14: `git tag` and `git cherry-pick` 🏷️🍒
 
-> **You will:** mark releases with **lightweight** and **annotated** tags, push them, and **cherry-pick** a hotfix from `develop` back into a `release` branch.
+> **You will:** mark releases with tags, and copy one urgent bug fix from the development branch into a release branch with `git cherry-pick`, without bringing along the unfinished work around it.
 
-## Concept in 60 seconds
+⏱ **About 60 minutes** · 🟡 Intermediate · **You need:** Lab 07 and Lab 10 done.
+
+## The big idea
+
+**Tags** give a permanent name to one commit, like `v1.0`. You have used them all along: every lab you submitted is a tag (`lab-05`, …).
 
 | | Lightweight tag | Annotated tag |
 |---|---|---|
-| Stored as | a ref only (`refs/tags/x` → commit) | a **tag object** (tagger, date, message, optional GPG signature) → commit |
-| Use for | private bookmarks | releases (`v1.2.0`) |
-| Created by | `git tag v1` | `git tag -a v1 -m "…"` |
+| Stores | just a name → commit | name, **who**, **when**, a **message** → commit |
+| Use it for | private bookmarks | **releases** (`v1.0`) |
+| Command | `git tag v1.0-light` | `git tag -a v1.0 -m "Release 1.0"` |
 
-**Cherry-pick** takes the *diff* of one commit and applies it as a **new commit** on the current branch:
+**Cherry-pick** copies **one** commit from another branch onto the branch you're on:
+
+```text
+ develop   A──B──X──FIX──Y          X and Y are unfinished experiments
+            ╲
+ release     R──FIX'                git cherry-pick FIX  → copies only the fix
 ```
- develop  A──B──F(fix)──G
-           ╲
- release    R1 ──F'            ← git cherry-pick F   (F' has a new SHA and the same patch)
-```
 
-## Steps
+---
 
-**Setup:**
+## Before you start
 ```bash
-mkdir -p sandbox/l14-tag-pick && cd sandbox/l14-tag-pick && git init -b develop
-echo "v1" > app.txt && git add . && git commit -m "feat: v1 core"
-echo "feature" >> app.txt && git commit -am "feat: search"
+cd ~/labs/git-github-lab
+./scripts/lab.sh start 14
 ```
 
-### A: tags
+---
+
+## Step 1: Set up and tag a release
+
+💻 **Type this:**
 ```bash
-git tag v1.0-light                                  # lightweight
-git tag -a v1.0 -m "Release 1.0 — core + search"    # annotated
-git tag -n1                                         # list tags with their messages
-git cat-file -t v1.0-light                          # commit
-git cat-file -t v1.0                                # tag    ← a real object
-git cat-file -p v1.0                                # object/type/tag/tagger/message
-git show v1.0
-git tag -a v0.9 HEAD~1 -m "Retro-tag the earlier commit"   # tag a past commit
-git tag -l "v1.*"
-git describe --tags                                 # v1.0  (or v1.0-2-gabc123 after more commits)
+mkdir -p sandbox/l14-tag-pick
+cd sandbox/l14-tag-pick
+git init -b develop                          # this repo's main branch is called "develop"
+echo "core feature" > app.txt && git add app.txt && git commit -m "feat: core"
+echo "search feature" >> app.txt && git commit -am "feat: search"
+
+git tag -a v1.0 -m "Release 1.0: core + search"     # annotated tag
+git tag v1.0-bookmark                                # lightweight tag
+git tag -n1                                          # list tags with their messages
+```
+✅ **You should see:**
+```text
+v1.0            Release 1.0: core + search
+v1.0-bookmark   feat: search
+```
+See the difference between the two kinds:
+```bash
+git show v1.0              # starts with "tag v1.0 / Tagger: … / Release 1.0…", then the commit
+git show v1.0-bookmark     # goes straight to the commit: no tagger, no message
 ```
 
-**Push the tags.** They are *not* pushed by default:
+📝 **Write in your manual,** under **Under the Hood**: what does `git show v1.0` show that `git show v1.0-bookmark` doesn't?
+
+---
+
+## Step 2: Create a release branch from the tag
+
+The release goes to users, so it only ever gets bug fixes:
 ```bash
-git remote add origin git@github.com:<you>/l07-push-demo.git   # reuse your L07 remote, or create a new one
-git push origin v1.0                 # one tag
-git push origin --tags               # all of them
-git push --follow-tags               # only annotated tags reachable from the pushed commits ← recommended
-git push origin --delete v1.0-light  # delete a remote tag
-git tag -d v1.0-light                # delete the local tag
+git switch -c release/1.0 v1.0          # new branch, starting at the v1.0 commit
+git switch develop                      # go back to keep developing
 ```
-On GitHub, open **Releases → Draft a new release → choose v1.0**.
 
-### B: cherry-pick a hotfix
+---
+
+## Step 3: Development continues, and a bug fix lands in the middle
+
+💻 **Type this:**
 ```bash
-git switch -c release/1.0 v1.0              # maintenance branch cut from the tag
-git switch develop
-echo "experimental" >> app.txt && git commit -am "feat: experimental (NOT for 1.0)"
-echo "security fix" > patch.txt && git add . && git commit -m "fix: sanitize input (CVE-demo)"
-FIX=$(git rev-parse HEAD)
-echo "more" >> app.txt && git commit -am "feat: more experiments"
+echo "experimental: not ready" >> app.txt
+git commit -am "feat: experimental (NOT for 1.0)"
 
+echo "input is now sanitized" > security.txt
+git add security.txt
+git commit -m "fix: sanitize user input"
+
+echo "more experiments" >> app.txt
+git commit -am "feat: more experiments"
+
+git log --oneline
+```
+✅ **You should see** 5 commits. **Copy the 7-character SHA** of `fix: sanitize user input` by selecting it with the mouse.
+
+---
+
+## Step 4: Cherry-pick only the fix into the release
+
+💻 **Type this** (paste your SHA with `Shift + Insert`):
+```bash
 git switch release/1.0
-git cherry-pick -x $FIX                     # -x adds "(cherry picked from commit …)" to the message
-git log --oneline --graph --all
-git show --stat HEAD
+git cherry-pick -x <paste-the-fix-sha-here>
+git log --oneline
+ls
+```
+✅ **You should see:**
+- `git log` on `release/1.0` shows the two v1.0 commits plus `fix: sanitize user input`, and **not** the experimental commits.
+- `ls` shows `security.txt`.
+- `cat app.txt` has **no** "experimental" line.
+
+The `-x` adds a note to the copied commit's message, saying where it came from:
+```bash
+git log -1                 # the message ends with "(cherry picked from commit …)"
+```
+
+🆘 **If it goes wrong:** `bad revision` means the SHA was mistyped. Run `git log --oneline develop` and copy it again.
+
+---
+
+## Step 5: Tag the fixed release
+
+💻 **Type this:**
+```bash
 git tag -a v1.0.1 -m "Hotfix 1.0.1: sanitize input"
+git tag -n1
+git log --oneline --graph --all
 ```
+✅ **You should see** `v1.0`, `v1.0.1` and `v1.0-bookmark` in the list, and two branches in the graph.
 
-### C: picking a range and handling conflicts
+🛑 **Stop and check:** `release/1.0` contains the fix but not the experiments; `develop` contains everything.
+
+---
+
+## Step 6: Push tags to GitHub
+
+Tags are **not** pushed by `git push` unless you ask. Use your Lab 07 GitHub repo:
 ```bash
-git cherry-pick A..B           # the commits after A, up to and including B
-git cherry-pick --no-commit X  # apply the changes but don't commit (combine several picks into one)
-# on conflict: fix → git add → git cherry-pick --continue   |   --skip   |   --abort
+git remote add origin https://github.com/<you>/l07-push-demo.git
+git push origin v1.0 v1.0.1          # push these two tags
 ```
+On GitHub, open the repo → **Tags**. Both appear. (Optional: click **Releases → Draft a new release** and choose `v1.0.1`.)
+Take a screenshot and save it into `evidence/L14/`.
 
-### D: detect duplicates
+---
+
+## Step 7: Finish
 ```bash
-git cherry -v develop release/1.0     # "-" = an equivalent patch already exists upstream
+cd ~/labs/git-github-lab
+./scripts/lab.sh finish 14
 ```
 
-## Under the hood
-- `ls .git/refs/tags/` and `cat .git/refs/tags/v1.0`: an annotated tag ref points at a **tag object**, not at a commit. Use `git rev-parse v1.0^{commit}` to peel it.
-- Compare `git patch-id` for F and F'. The patch IDs are equal even though the SHAs differ.
+---
 
 ## Checkpoint
 1. Why should releases use annotated tags rather than lightweight ones?
-2. What does `-x` add, and why does it matter for auditing?
-3. Cherry-pick vs merge for a hotfix: what are the trade-offs? What problem can arise when `develop` is later merged into `release`?
+2. What does the `-x` option of `git cherry-pick` add, and why is that useful?
+3. Why did you cherry-pick the fix instead of merging `develop` into `release/1.0`?
 
-## Evidence
-```bash
-cd ../.. && ./scripts/lab.sh capture 14 sandbox/l14-tag-pick
-```
-The commit tree must show `v1.0`, `v1.0.1` and the `(cherry picked from commit …)` line.
+## 🚀 Going further (optional)
+- `git describe --tags` names your current commit relative to the nearest tag, like `v1.0.1-2-g3f2a9c1`.
+- `git cherry -v develop release/1.0` shows which commits have been copied across. Lines starting with `-` already exist on the other branch.
+- `git push --follow-tags` pushes your commits together with their annotated tags. That's what `lab.sh` uses for your submissions.

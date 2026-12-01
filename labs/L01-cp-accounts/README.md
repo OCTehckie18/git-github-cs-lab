@@ -1,78 +1,165 @@
-# L01: Accounts on LeetCode, HackerRank and Codeforces + 2 problems each 🧩
+# L01: Accounts on LeetCode, HackerRank and Codeforces + 2 Problems Each 🧩
 
-> **You will:** set up a profile on 3 online judges, solve **2 problems on each** (6 in total), and learn how each judge reads input and checks output.
+> **You will:** create accounts on three coding-practice websites, solve 2 easy problems on each (6 in total), and save every solution in your course repo with Git.
 
-## Concept in 60 seconds: the judge contract
+⏱ **About 2 hours** · 🟢 Beginner · **You need:** Lab 00 done, and any language you know (C, C++, Java or Python).
 
+## The big idea
+
+These websites are called **online judges**. You submit code; the judge runs it on hidden test cases and replies with a **verdict**:
+
+```text
+ your code ──► compile ──► run on hidden tests ──► compare with correct answers ──► verdict
 ```
- your code ──► [ compile ] ──► run on hidden tests ──► compare output ──► verdict
-                   │                 │    │                                  │
-                   CE                TLE  MLE / RE                    AC  |  WA
+
+| Verdict | Meaning |
+|---|---|
+| ✅ **AC**, Accepted | Every test passed. |
+| ❌ **WA**, Wrong Answer | Some output was wrong. |
+| ⏱ **TLE**, Time Limit Exceeded | The code was too slow. |
+| 💥 **RE**, Runtime Error | The code crashed. |
+| 🔧 **CE**, Compilation Error | The code didn't compile. |
+
+The three sites read input differently:
+
+| Site | How your code gets its input | What you write |
+|---|---|---|
+| **LeetCode** | As function arguments | Only the body of a given function, inside `class Solution` |
+| **HackerRank** | From standard input (keyboard input) | Usually a full program, sometimes a given function |
+| **Codeforces** | From standard input | A **complete program** that reads input and prints output |
+
+---
+
+## Before you start
+
+💻 **Type this** in Git Bash:
+```bash
+cd ~/labs/git-github-lab
+./scripts/lab.sh start 1
+```
+Open `LAB_MANUAL.docx` and go to **Lab 01**.
+
+---
+
+## Step 1: Create the three accounts
+
+Use the same username on all three sites if you can.
+
+- LeetCode: <https://leetcode.com/accounts/signup/>
+- HackerRank: <https://www.hackerrank.com/auth/signup>
+- Codeforces: <https://codeforces.com/register>
+
+📝 **Write in your manual:** *Step 1* = your three usernames and profile links (for example `https://codeforces.com/profile/<username>`).
+
+---
+
+## Step 2: Make folders for your solutions
+
+💻 **Type this:**
+```bash
+mkdir -p solutions/leetcode solutions/hackerrank solutions/codeforces
+ls solutions
+```
+✅ **You should see:**
+```text
+README.md  codeforces  hackerrank  leetcode
 ```
 
-| Platform | Input style | What you write | Typical limit |
-|---|---|---|---|
-| **LeetCode** | Function arguments | Fill in `class Solution { … }` | ~1–2 s, 10⁴–10⁵ n |
-| **HackerRank** | stdin (sometimes a stub function) | Full program or function | 2–10 s depending on language |
-| **Codeforces** | **raw stdin/stdout** | Full program, fast I/O matters | 1–2 s, n up to 2·10⁵ |
+---
 
-**Rule of thumb:** about 10⁸ simple operations per second. With n = 10⁵, O(n²) = 10¹⁰ operations and gets TLE, while O(n log n) ≈ 1.7·10⁶ is fine.
+## Step 3: Solve 2 problems on each site
 
-## Steps
+Solve these (or the list your teacher gives you):
 
-1. **Create the accounts.** Use the same handle everywhere if you can:
-   - <https://leetcode.com/accounts/signup/>
-   - <https://www.hackerrank.com/auth/signup>
-   - <https://codeforces.com/register>
-   Write your handles and profile URLs into the Procedure of your Lab 01 section.
+| Site | Problem 1 | Problem 2 |
+|---|---|---|
+| LeetCode | [1. Two Sum](https://leetcode.com/problems/two-sum/) | [217. Contains Duplicate](https://leetcode.com/problems/contains-duplicate/) |
+| HackerRank | [Simple Array Sum](https://www.hackerrank.com/challenges/simple-array-sum) | [Staircase](https://www.hackerrank.com/challenges/staircase) |
+| Codeforces | [4A Watermelon](https://codeforces.com/problemset/problem/4/A) | [71A Way Too Long Words](https://codeforces.com/problemset/problem/71/A) |
 
-2. **Solve 2 problems per platform.** Suggested problems, or your instructor's list:
+For each problem:
+1. Read it twice. Work out a small example **by hand on paper** first.
+2. Write the code on the website, click **Run** to try the sample test, then **Submit**.
+3. Not Accepted? Read the verdict, fix the code, submit again. Note what went wrong. It goes in your manual's *Problems Faced and Fixes* table.
+4. Once it's Accepted, take a **screenshot** of the verdict (`Windows + Shift + S`) and save it into `evidence/L01/`.
 
-   | Platform | Problem 1 | Problem 2 |
-   |---|---|---|
-   | LeetCode | 1. Two Sum | 217. Contains Duplicate |
-   | HackerRank | Simple Array Sum | Staircase |
-   | Codeforces | 4A Watermelon | 71A Way Too Long Words |
+> 💡 **Codeforces tip:** your program must read from standard input and print to standard output. Nothing else, not even "Enter a number:".
+> ```cpp
+> // C++ Watermelon skeleton
+> #include <bits/stdc++.h>
+> using namespace std;
+> int main() {
+>     int w;
+>     cin >> w;
+>     cout << ((w % 2 == 0 && w > 2) ? "YES" : "NO") << endl;
+> }
+> ```
 
-3. **Commit every solution** to the course repo, one file per problem:
-   ```
-   solutions/
-     leetcode/0001-two-sum.py
-     leetcode/0217-contains-duplicate.cpp
-     hackerrank/simple-array-sum.py
-     hackerrank/staircase.py
-     codeforces/4A-watermelon.cpp
-     codeforces/71A-way-too-long-words.cpp
-   ```
-   Start each file with a header comment:
-   ```cpp
-   // Problem : CF 4A Watermelon — https://codeforces.com/problemset/problem/4/A
-   // Verdict : Accepted  (submission #123456789)
-   // Time    : O(1)   Space: O(1)
-   // Idea    : w even and w > 2  → split into two even parts
-   ```
+---
 
-4. **Commit as you go**, one commit per problem:
-   ```bash
-   git add solutions/codeforces/4A-watermelon.cpp
-   git commit -m "cp(cf): 4A Watermelon — AC, O(1)"
-   ```
+## Step 4: Save each solution as a file
 
-## Codeforces fast I/O snippets
+Save each accepted solution in VS Code or Notepad, in the matching folder. Use names like these:
+```text
+solutions/leetcode/0001-two-sum.py
+solutions/leetcode/0217-contains-duplicate.py
+solutions/hackerrank/simple-array-sum.py
+solutions/hackerrank/staircase.py
+solutions/codeforces/4A-watermelon.cpp
+solutions/codeforces/71A-way-too-long-words.cpp
+```
+Put this header at the top of every file (use `#` instead of `//` in Python):
 ```cpp
-// C++
-ios::sync_with_stdio(false); cin.tie(nullptr);
+// Problem : CF 4A Watermelon - https://codeforces.com/problemset/problem/4/A
+// Verdict : Accepted
+// Time    : O(1)   Space: O(1)
+// Idea    : w must be even and greater than 2
 ```
-```python
-# Python
-import sys; input = sys.stdin.readline
+
+---
+
+## Step 5: Commit each solution with Git
+
+A **commit** saves a snapshot with a message. Make **one commit per problem**:
+
+💻 **Type this** (once per file, changing the file name and message):
+```bash
+git add solutions/codeforces/4A-watermelon.cpp
+git commit -m "cp(cf): 4A Watermelon - accepted"
 ```
+✅ **You should see:**
+```text
+[main 3f2a9c1] cp(cf): 4A Watermelon - accepted
+ 1 file changed, 9 insertions(+)
+ create mode 100644 solutions/codeforces/4A-watermelon.cpp
+```
+After all six, look at your history:
+```bash
+git log --oneline -6
+```
+✅ **You should see** your six commits, newest first.
+
+🆘 **If it goes wrong:** `pathspec … did not match any files` means the file name or folder is spelled differently. Run `ls solutions/codeforces` to see the real name.
+
+📝 **Write in your manual:** *Step 2…* = the `git add` / `git commit` commands and their output. Under **Analysis**, give each problem 2–3 lines: the idea, and its time complexity.
+
+---
+
+## Step 6: Finish
+
+Save the manual and close Word. Then:
+```bash
+./scripts/lab.sh finish 1
+```
+Follow what it says. Then upload `submit/lab-01.zip`.
+
+---
 
 ## Checkpoint
-1. What is the difference between WA, TLE and RE? Give one cause of each.
-2. Why does Codeforces need you to read stdin, while LeetCode does not?
-3. For n = 2·10⁵, which complexities are safe in 1 second: O(n²), O(n log n), O(n√n)?
+1. What is the difference between WA, TLE and RE? Give one possible cause of each.
+2. Why does Codeforces need you to read input yourself, while LeetCode does not?
+3. A computer does roughly 100 million (10⁸) simple steps per second. If n = 100,000, is an O(n²) solution fast enough? Show the arithmetic.
 
-## Evidence
-- One screenshot of the **Accepted** verdict per problem → `evidence/L01/`
-- `./scripts/lab.sh capture 01` (captures the course repo: it should show your 6 commits)
+## 🚀 Going further (optional)
+- Fast input in C++: add `ios::sync_with_stdio(false); cin.tie(nullptr);` at the start of `main`. In Python: `import sys; input = sys.stdin.readline`.
+- Solve one more Codeforces problem rated 800 and commit it.

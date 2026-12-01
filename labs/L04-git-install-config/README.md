@@ -1,106 +1,157 @@
 # L04: Install and Configure Git ⚙️
 
-> **You will:** install Git properly, set your identity, and learn the **3 config scopes**, line-ending handling, the default branch, the credential helper, and SSH keys.
+> **You will:** check your Git setup, learn where Git keeps its settings and which setting wins when two disagree, and connect to GitHub securely.
 
-## Concept in 60 seconds: config is layered
+⏱ **About 75 minutes** · 🟢 Beginner · **You need:** Lab 00 done.
 
+## The big idea
+
+Git settings live in **three places**. The more specific place wins:
+
+```text
+  system   → every user on this computer          (rarely used)
+  global   → you, in every repo    ~/.gitconfig
+  local    → this one repo only    <repo>/.git/config     ← wins
 ```
-  --system   <git-install>/etc/gitconfig        all users on the machine
-     ▲ overridden by
-  --global   ~/.gitconfig                       you, every repo
-     ▲ overridden by
-  --local    <repo>/.git/config                 this repo only   ← wins
+Example: your global email is your college email, but in one work repo you set a local email. Commits in that repo use the **local** one.
+
+**Important:** `user.name` and `user.email` are just **labels written into each commit**. They are not a login. GitHub links a commit to your profile by matching the email.
+
+---
+
+## Before you start
+```bash
+cd ~/labs/git-github-lab
+./scripts/lab.sh start 4
 ```
 
-Your `user.name` and `user.email` are **written into every commit object** (`author` / `committer` lines). They are not a login. GitHub links a commit to your profile by matching the email.
+---
 
-## Steps
+## Step 1: Check your Git version and identity
 
-### 1. Install
-| OS | Command / action |
-|---|---|
-| Windows | Installer from <https://git-scm.com/download/win>. Choose: *Git from the command line and 3rd-party software*, *Checkout Windows-style, commit Unix-style* (`core.autocrlf=true`), *Git Credential Manager* |
-| macOS | `brew install git` (or `xcode-select --install`) |
-| Linux | `sudo apt install -y git` / `sudo dnf install -y git` |
-
+💻 **Type this:**
 ```bash
 git --version
-which -a git          # Windows Git Bash: /mingw64/bin/git
+git config --global user.name
+git config --global user.email
 ```
+✅ **You should see** your Git version, your name and your email (set in Lab 00).
+🆘 **If it goes wrong:** if a line is empty, set it again: `git config --global user.name "Your Name"`.
 
-### 2. Identity (global)
-```bash
-git config --global user.name  "Ada Lovelace"
-git config --global user.email "ada@example.com"   # use the email on your GitHub account,
-                                                   # or <id>+<user>@users.noreply.github.com
-```
+---
 
-### 3. Sensible defaults
+## Step 2: Set some good defaults
+
+💻 **Type this**, one line at a time:
 ```bash
-git config --global init.defaultBranch main
-git config --global core.editor "code --wait"      # or: nano, vim
-git config --global pull.rebase false              # pull = fetch + merge (L08 explores this)
-git config --global color.ui auto
+git config --global init.defaultBranch main        # new repos start on a branch called main
+git config --global core.editor "notepad"          # macOS/Linux: "nano"
+git config --global pull.rebase false              # "git pull" merges (Lab 08 explains)
+git config --global core.autocrlf true             # Windows only: handle Windows line endings
 git config --global alias.lg "log --graph --oneline --decorate --all"
-# line endings
-git config --global core.autocrlf true             # Windows
-git config --global core.autocrlf input            # macOS / Linux
 ```
+The last line creates a **shortcut**: from now on, `git lg` shows a picture of your history.
 
-### 4. Inspect what you configured, and where each value comes from
+Look at everything you've set:
 ```bash
 git config --global --list
-git config --list --show-origin --show-scope
-git config user.email          # the effective value
+```
+✅ **You should see** every setting above in the list, for example `init.defaultbranch=main`.
+
+---
+
+## Step 3: See where each setting comes from
+
+💻 **Type this:**
+```bash
+git config --list --show-origin
+```
+✅ **You should see** lines like:
+```text
+file:C:/Users/Priya/.gitconfig    user.name=Priya Sharma
+```
+The left column is **the file** the setting came from. Open that file in Notepad and you'll see it's just a short text file.
+
+---
+
+## Step 4: Prove that "local beats global"
+
+Now create a small practice repo inside `sandbox/`. Everything in `sandbox/` is ignored by your course repo, so it's safe to experiment there.
+
+💻 **Type this:**
+```bash
+mkdir -p sandbox/l04-scope        # make the practice folder
+cd sandbox/l04-scope              # go into it
+git init                          # make it a Git repo
+git config user.email             # which email will commits here use?
+```
+✅ **You should see** your **global** email, because this repo has no local setting yet.
+
+Now set a **local** email for this repo only:
+```bash
+git config --local user.email "work@company.example"
+git config user.email                    # → work@company.example
+git config --show-origin user.email      # → file:.git/config   (the local file)
+```
+Make a commit so the setting shows up in history:
+```bash
+echo "testing settings" > scope.txt
+git add scope.txt
+git commit -m "chore: test local email"
+git log -1 --format="%an <%ae>"          # who is the author of the last commit?
+```
+✅ **You should see** `Your Name <work@company.example>`. The **local** email won.
+
+Go back to the course folder and confirm the global email is unchanged there:
+```bash
+cd ~/labs/git-github-lab
+git config user.email                    # → your normal email
 ```
 
-### 5. Prove that scopes override each other
-```bash
-mkdir -p sandbox/l04-scope && cd sandbox/l04-scope && git init
-git config --local user.email "work@company.com"
-git config --show-origin user.email     # → file:.git/config  work@company.com
-cd ../.. && git config --show-origin user.email   # in the course repo → which file?
-```
-> In L00 you set `user.email` *locally* in the course repo, so this prints `file:.git/config`.
-> Now that a global identity exists, remove the local override:
-> `git config --unset user.name; git config --unset user.email`. Run the command again and it prints `file:~/.gitconfig`.
+🛑 **Stop and check:** can you explain why the two `git config user.email` commands gave different answers? That's the main point of this lab. Write it under **Under the Hood**.
 
-### 6. Authentication to GitHub (choose one)
-**HTTPS + Git Credential Manager** (default on Windows):
-```bash
-git config --global credential.helper        # → manager
-```
-**SSH keys** (recommended for engineers):
-```bash
-ssh-keygen -t ed25519 -C "ada@example.com"   # press Enter to accept the default path; set a passphrase
-cat ~/.ssh/id_ed25519.pub                    # copy → GitHub → Settings → SSH and GPG keys → New
-ssh -T git@github.com                        # → "Hi <user>! You've successfully authenticated…"
-```
-> ⚠️ Paste only the **`.pub`** file. The private key never leaves your machine and never goes in the manual.
+---
 
-## Under the hood
-```bash
-cat ~/.gitconfig          # it is just an INI file
-cat sandbox/l04-scope/.git/config
-```
+## Step 5: Connect to GitHub
 
-## Challenge 🏆
-Set up a **conditional include**, so that every repo under `~/work/` automatically uses your work email:
+Two ways to prove to GitHub that you are you. **Option A is enough for this course.**
+
+**Option A: HTTPS with Git Credential Manager (the default on Windows)**
+```bash
+git config --global credential.helper       # → manager
+```
+The first time you push, a browser window opens for you to sign in. After that, Windows remembers you.
+
+**Option B: SSH key (used by many professionals; optional)**
+```bash
+ssh-keygen -t ed25519 -C "your-email@example.com"   # press Enter 3 times to accept the defaults
+cat ~/.ssh/id_ed25519.pub                           # prints your PUBLIC key
+```
+Copy the line it prints. On GitHub, go to **Settings → SSH and GPG keys → New SSH key** and paste it. Then test the connection:
+```bash
+ssh -T git@github.com        # type "yes" if asked → "Hi <username>! You've successfully authenticated"
+```
+> ⚠️ Only ever share the file ending in **`.pub`**. The other file (`id_ed25519`) is your private key. Never paste it anywhere, including your manual.
+
+---
+
+## Step 6: Finish
+```bash
+./scripts/lab.sh finish 4
+```
+(It automatically uses your practice repo `sandbox/l04-scope`.)
+
+---
+
+## Checkpoint
+1. If `user.email` is set both globally and locally, which one does Git use? How did you prove it in Step 4?
+2. Why does Windows need `core.autocrlf true`? What could go wrong without it?
+3. Is `user.email` a password or login? Explain what it actually does.
+
+## 🚀 Going further (optional)
+Make Git use your work email automatically for every repo inside `~/work/`. Add this to `~/.gitconfig`:
 ```ini
-# ~/.gitconfig
 [includeIf "gitdir:~/work/"]
     path = ~/.gitconfig-work
 ```
-Prove it works with `git config --show-origin user.email` inside a repo under `~/work/`.
-
-## Checkpoint
-1. Which scope wins if `user.email` is set in both the global and the local config? How did you prove it?
-2. Why is `core.autocrlf` different on Windows and Linux? What breaks if you get it wrong?
-3. Is `user.email` used for authentication? Explain.
-
-## Evidence
-```bash
-./scripts/lab.sh capture 04 sandbox/l04-scope    # env.txt records your redacted config
-```
-Note: `l04-scope` needs at least one commit before capture works:
-`echo scope > s.txt && git add . && git commit -m "chore: scope test"`.
+Put `[user]` and `email = …` in `~/.gitconfig-work`, then test it inside a repo under `~/work/`.
