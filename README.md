@@ -5,11 +5,11 @@
 
 You complete **15 labs** (`L00`–`L14`). After **every** lab you:
 
-1. Fill in a copy of [`templates/LAB_TEMPLATE.md`](templates/LAB_TEMPLATE.md) and **append** it to your running [`LAB_MANUAL.md`](LAB_MANUAL.md).
-2. Capture your **commit tree** with `./scripts/lab.sh capture <NN>`.
+1. Fill in that lab's section of your Word lab manual, [`LAB_MANUAL.docx`](LAB_MANUAL.docx). Every lab already has its own section waiting, and blue `[Replace: …]` prompts show what to write.
+2. Capture your **commit tree** with `./scripts/lab.sh capture <NN>` and paste it into the lab's *Commit Tree* box.
 3. Seal and package the lab with `./scripts/lab.sh submit <NN>`, then upload the zip it creates.
 
-By the end, `LAB_MANUAL.md` is one continuous engineering logbook covering all 15 labs. Your Git history shows the work was done lab by lab.
+By the end, `LAB_MANUAL.docx` is one continuous lab manual covering all 15 labs, laid out like a standard department lab record: a cover, a list of programs, the rubric, and one section per lab. Your Git history shows the work was done lab by lab.
 
 ---
 
@@ -59,10 +59,9 @@ By the end, `LAB_MANUAL.md` is one continuous engineering logbook covering all 1
 ```
 .
 ├── README.md                     ← you are here (course map)
-├── LAB_MANUAL.md                 ← YOUR continuous lab manual (append after every lab)
+├── LAB_MANUAL.docx               ← YOUR continuous lab manual in Word (fill one section per lab)
 ├── SUBMISSION.md                 ← exactly what to submit, and how
 ├── templates/
-│   ├── LAB_TEMPLATE.md           ← copy this for every lab
 │   └── CF_CONTEST_REPORT.md      ← used in L03
 ├── labs/
 │   └── LNN-<topic>/README.md     ← lab guide: concept → commands → expected output → challenge
@@ -71,7 +70,8 @@ By the end, `LAB_MANUAL.md` is one continuous engineering logbook covering all 1
 │   └── LNN/                      ← auto-generated: commit-tree.txt, env.txt (+ your screenshots)
 ├── sandbox/                      ← git-ignored playground for the practice repos in L05–L14
 ├── cheatsheets/git.md            ← one-page command reference
-├── scripts/lab.sh                ← start / capture / submit / check helper
+├── scripts/lab.sh                ← start / capture / check / submit helper
+├── tools/build-manual/           ← instructors only: regenerates LAB_MANUAL.docx from labs/
 └── .github/
     ├── workflows/lab-manual-check.yml   ← CI checks your manual on every push
     └── PULL_REQUEST_TEMPLATE.md
@@ -84,11 +84,12 @@ By the end, `LAB_MANUAL.md` is one continuous engineering logbook covering all 1
 ## 🔁 The per-lab loop (memorise this)
 
 ```bash
-./scripts/lab.sh start 05                 # appends a pre-filled Lab 05 section to LAB_MANUAL.md
+./scripts/lab.sh start 05                 # prepares evidence/L05 and shows what to fill in
 # ... do the lab, working in sandbox/ ...
-# ... fill the Lab 05 section in LAB_MANUAL.md as you go ...
+# ... fill the "Lab 05" section of LAB_MANUAL.docx in Word as you go ...
 ./scripts/lab.sh capture 05 sandbox/l05-first-repo   # exports that repo's commit tree + env info
-./scripts/lab.sh check 05                 # lints your manual section (no TODOs left)
+# ... paste GRAPH + HEAD COMMIT into the Commit Tree box, then save and CLOSE Word ...
+./scripts/lab.sh check 05                 # no [Replace: …] prompts left, HEAD sha present
 ./scripts/lab.sh submit 05                # commits, tags lab-05, builds submit/lab-05.zip
 git push --follow-tags                    # publishes the commit + tag to your GitHub repo
 ```
@@ -102,7 +103,8 @@ Upload `submit/lab-05.zip` to the LMS. Full details are in [SUBMISSION.md](SUBMI
 - Publish this repo as a **GitHub template repository** (Settings → *Template repository*). Students click **Use this template** to create a **private** copy, then add you as a collaborator.
 - Every submission is a tag (`lab-NN`), so you can grade any lab with `git checkout lab-NN`.
 - The CI workflow blocks a push whose manual has leftover placeholders or is missing a section.
-- To see how each student's manual grew from one lab to the next, run `git diff lab-04 lab-05 -- LAB_MANUAL.md`.
+- Each `submit/lab-NN.zip` contains the student's `LAB_MANUAL.docx`, ready to open in Word. It has a cover page, a list of programs with marks and signature columns, and an *Evaluation (for faculty)* table at the end of every lab.
+- To regenerate the blank manual after editing the lab guides, run `cd tools/build-manual && npm install && npm run build`. Do this before the semester starts, because student copies don't receive later changes.
 
 ## ✅ Prerequisites
 

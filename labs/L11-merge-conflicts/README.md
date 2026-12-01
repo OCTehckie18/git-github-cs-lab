@@ -99,4 +99,4 @@ Work in pairs on a shared repo, or use your L07 repo with two clones:
 ```bash
 cd ../.. && ./scripts/lab.sh capture 11 sandbox/l11-conflict
 ```
-Paste the **raw conflict-marker file** and your **resolved file** into §4. Add a screenshot of the GitHub conflict banner → `evidence/L11/`.
+Paste the **raw conflict-marker file** and your **resolved file** into *Procedure*. Add a screenshot of the GitHub conflict banner → `evidence/L11/`.

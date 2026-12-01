@@ -9,7 +9,7 @@
         (template repo)                                         │  git clone
                                                                 ▼
                                                      your laptop: working copy
-                                                     LAB_MANUAL.md grows each lab
+                                                     LAB_MANUAL.docx fills up lab by lab
                                                      tag lab-00, lab-01, … = submissions
 ```
 
@@ -41,12 +41,13 @@ A **template repo** gives you a fresh repo with *no shared history*. A **fork** 
    ```
    The first push asks you to sign in through the browser (Git Credential Manager), or for a personal access token. L07 covers both.
 
-5. **Fill in the cover of `LAB_MANUAL.md`**: name, roll number, GitHub username, repo URL.
+5. **Open `LAB_MANUAL.docx` in Word** and fill in the cover table: name, register number, class, year, GitHub username and repo URL. Then fill in the page header: double-click the top of any page and replace `[Replace: Name Reg-No]`.
 
 6. **Run the full loop once:**
    ```bash
    ./scripts/lab.sh start 00
-   # fill the Lab 00 section: §4 = the commands above with their real output
+   # in Word, fill the "Lab 00" section: Procedure = the commands above with their real output
+   # paste the commit tree from evidence/L00/commit-tree.txt, then save and CLOSE Word
    ./scripts/lab.sh capture 00
    ./scripts/lab.sh check 00
    ./scripts/lab.sh submit 00

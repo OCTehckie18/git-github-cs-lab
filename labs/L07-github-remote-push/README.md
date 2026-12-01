@@ -58,7 +58,7 @@
    git ls-remote origin          # what the server has right now
    ```
 
-## Common failures and fixes (copy the ones you hit into §7)
+## Common failures and fixes (copy the ones you hit into *Problems Faced and Fixes*)
 | Error | Cause | Fix |
 |---|---|---|
 | `Permission denied (publickey)` | SSH key not added to GitHub | `ssh -T git@github.com`, then add the `.pub` key |

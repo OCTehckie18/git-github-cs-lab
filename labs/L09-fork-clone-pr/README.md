@@ -74,4 +74,4 @@ git fetch upstream pull/<N>/head:pr-<N>     # check out anyone's PR locally to r
 ```bash
 cd ../.. && ./scripts/lab.sh capture 09 sandbox/l09-fork
 ```
-Add the PR URL to §6, plus a screenshot of the merged/open PR → `evidence/L09/`.
+Put the PR URL in your manual's *GitHub link* row, plus a screenshot of the merged/open PR → `evidence/L09/`.

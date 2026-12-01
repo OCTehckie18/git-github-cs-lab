@@ -44,7 +44,7 @@ git switch main && git merge feature         # now a fast-forward
 ### B: compare with a merge (do it in a copy)
 ```bash
 cd .. && git clone -q l13-rebase l13-merge-compare && cd l13-merge-compare
-# recreate a diverged feature, merge it instead of rebasing, and compare the two graphs in §5
+# recreate a diverged feature, merge it instead of rebasing, and compare the two graphs under Under the Hood
 ```
 
 ### C: conflict during a rebase
@@ -91,4 +91,4 @@ git reset --hard ORIG_HEAD                    # undo the last rebase
 ```bash
 cd ../.. && ./scripts/lab.sh capture 13 sandbox/l13-rebase
 ```
-Paste the **before** and **after** `git log --graph` output side by side in §5.
+Paste the **before** and **after** `git log --graph` output side by side under *Under the Hood*.

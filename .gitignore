@@ -17,3 +17,9 @@ Thumbs.db
 *.class
 __pycache__/
 a.out
+
+# Word lock file while LAB_MANUAL.docx is open
+~$*.docx
+
+# Instructor tool dependencies
+tools/build-manual/node_modules/

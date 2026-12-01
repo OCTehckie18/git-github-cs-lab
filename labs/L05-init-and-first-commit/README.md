@@ -60,7 +60,7 @@ git cat-file -p HEAD                  # now has a "parent <sha>" line
 git log --oneline
 ```
 
-## Under the hood: what to record in §5
+## Under the hood: what to record in the manual
 - The object count after `add`, and after each `commit`.
 - Why a **new blob** appears for the edited file while the unchanged objects are reused.
 - The SHA of `HEAD`, `HEAD~1`, and both trees.

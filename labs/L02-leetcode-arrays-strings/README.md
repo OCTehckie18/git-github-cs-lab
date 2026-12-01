@@ -26,7 +26,7 @@
    solutions/leetcode/0003-longest-substring.py   # contains brute() and optimal()
    git commit -am "cp(lc): 3 longest substring — sliding window O(n)"
    ```
-3. Use this **strategy card** for each problem in §5 (*Under the hood*) of your manual:
+3. Use this **strategy card** for each problem in the *Analysis* part of your Lab 02 section:
 
    ```markdown
    #### LC 3: Longest Substring Without Repeating Characters
@@ -39,10 +39,10 @@
    - Runtime     : 12 ms, beats 91%
    ```
 
-4. In §8 (*Reflection*), compare the problems. Which pattern did you recognise fastest? Which edge case caught you out?
+4. In *Conclusion / Inference*, compare the problems. Which pattern did you recognise fastest? Which edge case caught you out?
 
 ## Challenge 🏆
-Solve **238 Product of Array Except Self** without division in O(1) extra space (the output array doesn't count). Explain the two-pass prefix/suffix idea in §5.
+Solve **238 Product of Array Except Self** without division in O(1) extra space (the output array doesn't count). Explain the two-pass prefix/suffix idea in *Analysis*.
 
 ## Checkpoint
 1. When does a sliding window *not* work? (Hint: negative numbers in a "sum ≥ k" problem.)

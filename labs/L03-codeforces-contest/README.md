@@ -26,7 +26,7 @@
 3. After the contest:
    - Upsolve at least **one** problem you did not solve, using the editorial.
    - `cp templates/CF_CONTEST_REPORT.md solutions/codeforces/contest-<id>/REPORT.md` and fill it in.
-   - Summarise the report in your manual's §5, and link to the full file.
+   - Summarise the report in the *Analysis* part of your Lab 03 section, and link to the full file.
 4. Look at your history with Git:
    ```bash
    git log --oneline -- solutions/codeforces/contest-<id>/

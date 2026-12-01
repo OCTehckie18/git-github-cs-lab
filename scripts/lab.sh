@@ -2,20 +2,21 @@
 # =============================================================================
 #  lab.sh: per-lab workflow helper for the Git & GitHub + CP lab track
 #
-#    ./scripts/lab.sh start   NN            append the lab template to LAB_MANUAL.md
+#    ./scripts/lab.sh start   NN            prepare evidence/LNN and show what to fill in
 #    ./scripts/lab.sh capture NN [repo]     export the commit tree of <repo> (default: .)
-#    ./scripts/lab.sh check   [NN]          lint one lab section (or all of them)
+#    ./scripts/lab.sh check   [NN]          check the Lab NN section of LAB_MANUAL.docx (or all filled labs)
 #    ./scripts/lab.sh submit  NN            check → commit → tag lab-NN → submit/lab-NN.zip
-#    ./scripts/lab.sh history               verify submitted sections were never edited
+#    ./scripts/lab.sh history               verify submitted lab sections were never edited
 #
-#  Works in Git Bash (Windows), macOS and Linux. Needs only git + bash.
+#  Works in Git Bash (Windows), macOS and Linux. Needs git, bash, unzip and perl
+#  (all four ship with Git for Windows).
 # =============================================================================
 set -euo pipefail
 
 ROOT="$(git rev-parse --show-toplevel 2>/dev/null)" || { echo "✗ run this inside your course repo"; exit 1; }
 cd "$ROOT"
-MANUAL="LAB_MANUAL.md"
-TEMPLATE="templates/LAB_TEMPLATE.md"
+MANUAL="LAB_MANUAL.docx"
+PLACEHOLDER='[Replace:'
 
 red()   { printf '\033[31m%s\033[0m\n' "$*"; }
 green() { printf '\033[32m%s\033[0m\n' "$*"; }
@@ -48,30 +49,49 @@ title_of() {
   esac
 }
 
-# Print the manual section for lab NN (between the START/END markers).
-section_of() {
-  awk -v s="LAB $1 START" -v e="LAB $1 END" '
-    index($0, s) { on=1 } on { print } index($0, e) { on=0 }' "${2:-$MANUAL}"
+# ----------------------------------------------------------------------------- docx → text
+# One line per Word paragraph (table cells are paragraphs too). Formatting is ignored,
+# so only the words a student typed matter.
+docx_text() {   # docx_text FILE [xml-part-glob]
+  local part="${2:-word/document.xml}"
+  unzip -p "$1" "$part" 2>/dev/null | perl -0777 -pe '
+    s#</w:p>#\n#g; s#<w:tab/># #g; s#<w:br/>#\n#g; s#<[^>]+>##g;
+    s/&lt;/</g; s/&gt;/>/g; s/&quot;/"/g; s/&apos;/\x27/g; s/&amp;/&/g;
+    s/[ \t]+/ /g; s/^ +| +$//mg; s/\n{2,}/\n/g;'
+  # whitespace and empty paragraphs are normalised: a re-save in Word/LibreOffice
+  # adds empty paragraphs and swaps tabs for spaces, which is not a content change
+}
+
+# The Lab NN section: from the paragraph "Lab NN" up to the next "Lab MM" or the end marker.
+section_from_text() {   # stdin = docx_text output
+  awk -v want="Lab $1" '
+    $0 == want                                        { on = 1; print; next }
+    on && ($0 ~ /^Lab [0-9][0-9]$/ || $0 == "END OF LAB MANUAL") { exit }
+    on                                                { print }'
+}
+section_of() { docx_text "${2:-$MANUAL}" | section_from_text "$1"; }
+
+front_matter() { docx_text "$MANUAL" | awk '$0 == "Lab 00" { exit } { print }'; docx_text "$MANUAL" 'word/header*.xml'; }
+
+require_manual() {
+  [[ -f "$MANUAL" ]] || die "$MANUAL not found in the repo root"
+  command -v unzip >/dev/null || die "unzip is required (it ships with Git for Windows / macOS / Linux)"
+  command -v perl  >/dev/null || die "perl is required (it ships with Git for Windows / macOS / Linux)"
+  [[ -e "~\$${MANUAL}" ]] && red "  ! $MANUAL looks open in Word. Save and close it before check/submit."
+  return 0
 }
 
 # ----------------------------------------------------------------------------- start
 cmd_start() {
-  local nn; nn=$(norm_nn "${1:-}")
-  grep -q "LAB $nn START" "$MANUAL" && die "Lab $nn already exists in $MANUAL. Edit that section instead."
-  local t; t=$(cat "$TEMPLATE")
-  local os; os="$(uname -s 2>/dev/null) / ${SHELL##*/}"
-  local gv; gv=$(git --version | awk '{print $3}')
-  local head; head=$(git rev-parse --short HEAD 2>/dev/null || echo "no commits yet")
-  # Quoted replacements: a literal '&' stays literal even with bash 5.2 patsub_replacement.
-  t=${t//'{{NN}}'/"$nn"}
-  t=${t//'{{TITLE}}'/"$(title_of "$nn")"}
-  t=${t//'{{OS}}'/"$os"}
-  t=${t//'{{GITVER}}'/"$gv"}
-  t=${t//'{{HEAD}}'/"$head"}
-  printf '\n%s\n' "$t" >> "$MANUAL"
+  local nn; nn=$(norm_nn "${1:-}"); require_manual
   mkdir -p "evidence/L$nn"
-  green "✓ Appended 'Lab $nn: $(title_of "$nn")' to $MANUAL"
-  info  "Guide: $(ls -d labs/L"$nn"-* 2>/dev/null)/README.md"
+  [[ -n "$(section_of "$nn")" ]] || die "Lab $nn section not found in $MANUAL. Was the heading 'Lab $nn' renamed?"
+  git rev-parse --short HEAD > "evidence/L$nn/start-commit.txt" 2>/dev/null || true
+  green "✓ Ready for Lab $nn: $(title_of "$nn")"
+  info  "Guide : $(ls -d labs/L"$nn"-* 2>/dev/null)/README.md"
+  info  "Fill  : the 'Lab $nn' section of $MANUAL. Replace every blue [Replace: …] prompt."
+  local left; left=$(section_of "$nn" | grep -cF "$PLACEHOLDER" || true)
+  info  "Prompts left to replace in Lab $nn: $left"
 }
 
 # ----------------------------------------------------------------------------- capture
@@ -123,57 +143,80 @@ cmd_capture() {
   } > "$out/env.txt"
 
   green "✓ Wrote $out/commit-tree.txt and $out/env.txt"
+  info  "Paste its GRAPH and HEAD COMMIT parts into the 'Commit Tree' box of Lab $nn in $MANUAL"
+  info  "HEAD sha: $(git -C "$repo" rev-parse --short HEAD)  (this must appear in that box)"
 }
 
 # ----------------------------------------------------------------------------- check
-PLACEHOLDERS='<(objective|concept|pre-state|command|output|under-the-hood|evidence|symptom|cause|fix|reflection|answer|your name|roll number|YYYY-MM-DD|e\.g\. [^>]*|what this step does|reason|path in sandbox[^>]*)>|\{\{[A-Z]+\}\}'
+check_front() {
+  local hits; hits=$(front_matter | grep -F "$PLACEHOLDER" || true)
+  if [[ -n "$hits" ]]; then red "  cover/header: fill in your details:"; sed 's/^/      /' <<<"$hits"; return 1; fi
+  green "  cover + header ✓"
+}
 
 check_one() {
-  local nn="$1" file="${2:-$MANUAL}" errs=0 sec
-  sec=$(section_of "$nn" "$file")
-  [[ -n "$sec" ]] || { red "  L$nn: section missing (run: ./scripts/lab.sh start $nn)"; return 1; }
-  grep -q "LAB $nn END" <<<"$sec" || { red "  L$nn: END marker deleted"; errs=1; }
+  local nn="$1" errs=0 sec
+  sec=$(section_of "$nn")
+  [[ -n "$sec" ]] || { red "  L$nn: section 'Lab $nn' not found in $MANUAL"; return 1; }
 
-  local hits; hits=$(grep -nE "$PLACEHOLDERS" <<<"$sec" || true)
-  if [[ -n "$hits" ]]; then red "  L$nn: unfilled placeholders:"; sed 's/^/      /' <<<"$hits"; errs=1; fi
+  local hits; hits=$(grep -nF "$PLACEHOLDER" <<<"$sec" || true)
+  if [[ -n "$hits" ]]; then
+    red "  L$nn: $(wc -l <<<"$hits" | tr -d ' ') prompt(s) still to replace:"; sed 's/^/      /' <<<"$hits" | head -15; errs=1
+  fi
 
-  local steps; steps=$(grep -c '^#### Step' <<<"$sec" || true)
-  (( steps >= 2 )) || { red "  L$nn: §4 needs at least 2 documented steps (found $steps)"; errs=1; }
-
-  for h in "### 1. Objective" "### 2. Concept" "### 4. Procedure" "### 5. Under the hood" \
-           "### 7. Problems faced" "### 8. Reflection" "### 9. Checkpoint"; do
-    grep -qF "$h" <<<"$sec" || { red "  L$nn: heading removed: $h"; errs=1; }
+  for h in "Aim" "Procedure: Commands and Output" "Commit Tree (Last Commit)" "Checkpoint Questions" "Conclusion / Inference"; do
+    grep -qxF "$h" <<<"$sec" || { red "  L$nn: heading missing or renamed: $h"; errs=1; }
   done
 
-  [[ -f "evidence/L$nn/commit-tree.txt" ]] || { red "  L$nn: evidence/L$nn/commit-tree.txt missing (run capture)"; errs=1; }
+  local steps; steps=$(grep -cE '^Step [0-9]+:' <<<"$sec" || true)
+  (( steps >= 2 )) || { red "  L$nn: Procedure needs at least 2 documented steps (found $steps)"; errs=1; }
+
+  local tree="evidence/L$nn/commit-tree.txt"
+  if [[ ! -f "$tree" ]]; then
+    red "  L$nn: $tree missing (run: ./scripts/lab.sh capture $nn <repo>)"; errs=1
+  else
+    local sha; sha=$(sed -n 's/^sha: \([0-9a-f]\{7\}\).*/\1/p' "$tree" | head -1)
+    grep -qF "$sha" <<<"$sec" || { red "  L$nn: HEAD sha $sha from $tree is not in the Commit Tree box"; errs=1; }
+  fi
 
   (( errs == 0 )) && green "  L$nn ✓"
   return $errs
 }
 
+# A lab counts as started once its "Date performed" prompt has been replaced.
+started_labs() {
+  local text; text=$(docx_text "$MANUAL")
+  for nn in $(grep -oE '^Lab [0-9]{2}$' <<<"$text" | awk '{print $2}'); do
+    section_from_text "$nn" <<<"$text" | grep -qF "[Replace: DD-MM-YYYY]" || echo "$nn"
+  done
+  return 0
+}
+
 cmd_check() {
+  require_manual
   local fail=0
+  check_front || fail=1
   if [[ -n "${1:-}" ]]; then
     check_one "$(norm_nn "$1")" || fail=1
   else
-    local list; list=$(grep -oE 'LAB [0-9]{2} START' "$MANUAL" | awk '{print $2}' || true)
-    [[ -n "$list" ]] || { info "no lab sections yet"; return 0; }
+    local list; list=$(started_labs)
+    [[ -n "$list" ]] || info "no lab sections started yet"
     for nn in $list; do check_one "$nn" || fail=1; done
   fi
   (( fail == 0 )) && green "✓ manual OK" || die "fix the issues above"
 }
 
 # ----------------------------------------------------------------------------- history
-# Every submitted lab must still look exactly as it did in its LATEST submission tag
-# (lab-NN, or lab-NN-rK for a resubmission). This enforces the append-only rule.
+# Every submitted lab must read exactly as it did in its LATEST submission tag
+# (lab-NN, or lab-NN-rK for a resubmission). Formatting changes are ignored; words are not.
 cmd_history() {
-  local fail=0 tag nn
+  require_manual
+  local fail=0 tag nn tmp; tmp=$(mktemp)
   for nn in $(git tag -l 'lab-[0-9][0-9]*' | cut -c5-6 | sort -u); do
     tag=$(git tag -l "lab-$nn" "lab-$nn-r*" | sort -V | tail -1)
+    git show "$tag:$MANUAL" > "$tmp" 2>/dev/null || { red "  $tag has no $MANUAL"; fail=1; continue; }
     local old new
-    old=$(git show "$tag:$MANUAL" 2>/dev/null | awk -v s="LAB $nn START" -v e="LAB $nn END" \
-          'index($0,s){on=1} on{print} index($0,e){on=0}')
-    new=$(section_of "$nn")
+    old=$(section_of "$nn" "$tmp"); new=$(section_of "$nn")
     if [[ "$old" != "$new" ]]; then
       red "  L$nn was edited after $tag (append-only rule):"
       diff <(echo "$old") <(echo "$new") | head -20 | sed 's/^/      /'
@@ -182,13 +225,16 @@ cmd_history() {
       green "  L$nn unchanged since $tag ✓"
     fi
   done
-  (( fail == 0 )) || die "earlier lab sections were modified. Put corrections in an '### Errata' block under the current lab instead"
+  rm -f "$tmp"
+  (( fail == 0 )) || die "earlier lab sections were modified. Put corrections in an Errata note in the current lab instead"
 }
 
 # ----------------------------------------------------------------------------- submit
 cmd_submit() {
-  local nn; nn=$(norm_nn "${1:-}")
-  info "checking Lab $nn"; check_one "$nn" || die "check failed, nothing submitted"
+  local nn; nn=$(norm_nn "${1:-}"); require_manual
+  [[ -e "~\$${MANUAL}" ]] && die "close $MANUAL in Word first (it saves on close)"
+  info "checking Lab $nn"
+  { check_front && check_one "$nn"; } || die "check failed, nothing submitted"
 
   git add "$MANUAL" "evidence/L$nn"
   [[ -d solutions ]] && git add solutions
@@ -235,5 +281,5 @@ case "${1:-help}" in
   check)   shift; cmd_check   "$@" ;;
   submit)  shift; cmd_submit  "$@" ;;
   history) shift; cmd_history "$@" ;;
-  *) sed -n '3,10p' "$0" | sed -E 's/^# ?//' ;;
+  *) sed -n '3,12p' "$0" | sed -E 's/^# ?//' ;;
 esac

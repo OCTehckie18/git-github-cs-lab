@@ -76,7 +76,7 @@ git branch -D <unmerged>            # force delete (careful: the commits become 
 - Before deleting a branch, write down its SHA. After `-D`, find it again with `git reflog` and restore it with `git branch rescued <sha>`.
 
 ## Challenge 🏆
-Recreate the GitFlow skeleton: `main`, `develop`, `feature/*`, `release/1.0`, `hotfix/1.0.1`. Merge them in the right order and draw the graph in §2.
+Recreate the GitFlow skeleton: `main`, `develop`, `feature/*`, `release/1.0`, `hotfix/1.0.1`. Merge them in the right order and draw the graph under *Concept*.
 
 ## Checkpoint
 1. When does Git do a fast-forward, and when does it create a merge commit?

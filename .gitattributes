@@ -4,3 +4,6 @@
 *.md text eol=lf
 *.yml text eol=lf
 *.txt text eol=lf
+*.docx binary
+*.png  binary
+*.jpg  binary

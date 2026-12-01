@@ -1,0 +1,7 @@
+{
+  "name": "build-manual",
+  "private": true,
+  "description": "Regenerates LAB_MANUAL.docx from the lab guides in labs/",
+  "scripts": { "build": "node build.js" },
+  "dependencies": { "docx": "^9.5.0" }
+}

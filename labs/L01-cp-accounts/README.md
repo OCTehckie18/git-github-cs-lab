@@ -24,7 +24,7 @@
    - <https://leetcode.com/accounts/signup/>
    - <https://www.hackerrank.com/auth/signup>
    - <https://codeforces.com/register>
-   Write your handles and profile URLs into §3 of your manual section.
+   Write your handles and profile URLs into the Procedure of your Lab 01 section.
 
 2. **Solve 2 problems per platform.** Suggested problems, or your instructor's list:
 

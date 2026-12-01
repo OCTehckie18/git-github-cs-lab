@@ -38,7 +38,7 @@ git status -s                            # "?? scratch.tmp"
 echo "*.tmp" > .gitignore
 git status -s --ignored                  # "!! scratch.tmp"
 ```
-Record what each 2-letter code means in §5.
+Record what each 2-letter code means under *Under the Hood* in your manual.
 
 ### Part B: the diffs
 ```bash
